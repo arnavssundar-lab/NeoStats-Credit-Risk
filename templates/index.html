@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NeoStats Credit Risk</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:Arial, sans-serif;
+            background:linear-gradient(135deg,#1f4e79,#4f8bc9);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            flex-direction:column;
+            padding:30px;
+        }
+
+        .card{
+            background:white;
+            width:450px;
+            padding:35px;
+            border-radius:20px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom:20px;
+        }
+
+        h1{
+            text-align:center;
+            color:#1f4e79;
+            margin-bottom:8px;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:gray;
+            margin-bottom:25px;
+            font-size:14px;
+        }
+
+        label{
+            font-weight:bold;
+            color:#444;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-top:6px;
+            margin-bottom:15px;
+            border:1px solid #ccc;
+            border-radius:10px;
+            font-size:14px;
+        }
+
+        input:focus{
+            outline:none;
+            border-color:#1f4e79;
+        }
+
+        button{
+            width:100%;
+            padding:14px;
+            background:#1f4e79;
+            color:white;
+            border:none;
+            border-radius:10px;
+            font-size:16px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#163654;
+        }
+
+        .result{
+            margin-top:25px;
+            padding:20px;
+            border-radius:12px;
+            background:#f4f6f9;
+            text-align:center;
+        }
+
+        .risk{
+            font-size:24px;
+            font-weight:bold;
+            margin-bottom:10px;
+        }
+
+        .high-risk{
+            color:#d9534f;
+        }
+
+        .low-risk{
+            color:#28a745;
+        }
+
+        .prob{
+            color:#444;
+            font-size:16px;
+        }
+
+        .chatbox{
+            margin-top:15px;
+            padding:15px;
+            background:#f4f6f9;
+            border-radius:10px;
+            min-height:50px;
+            color:#333;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Prediction Card -->
+<div class="card">
+
+    <h1>NeoStats</h1>
+
+    <p class="subtitle">
+        AI Powered Credit Risk Prediction
+    </p>
+
+    <form action="/predict" method="POST">
+
+        <label>Income</label>
+        <input type="number" step="any" name="income" required>
+
+        <label>Credit Amount</label>
+        <input type="number" step="any" name="credit" required>
+
+        <label>Annuity</label>
+        <input type="number" step="any" name="annuity" required>
+
+        <label>Goods Price</label>
+        <input type="number" step="any" name="goods_price" required>
+
+        <button type="submit">
+            Predict Credit Risk
+        </button>
+
+    </form>
+
+    {% if prediction %}
+
+    <div class="result">
+
+        <div class="risk
+            {% if prediction == 'High Risk' %}
+                high-risk
+            {% else %}
+                low-risk
+            {% endif %}
+        ">
+            {{ prediction }}
+        </div>
+
+        <div class="prob">
+            Risk Probability: {{ probability }}%
+        </div>
+
+        <div style="margin-top:15px;">
+            <b>Main Factors:</b>
+
+            <ul style="margin-top:8px;text-align:left;">
+                {% for item in explanation %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- Chatbot Card -->
+<div class="card">
+
+    <h3 style="text-align:center;color:#1f4e79;">
+        Talk to Data
+    </h3>
+
+    <input
+        type="text"
+        id="question"
+        placeholder="Ask a business question"
+    >
+
+    <button onclick="askChatbot()">
+        Ask
+    </button>
+
+    <div
+        id="chat_response"
+        class="chatbox">
+    </div>
+
+</div>
+
+<script>
+
+function askChatbot() {
+
+    let question =
+        document.getElementById("question").value;
+
+    fetch("/chatbot", {
+        method: "POST",
+        headers: {
+            "Content-Type":
+            "application/x-www-form-urlencoded"
+        },
+        body:
+            "question=" +
+            encodeURIComponent(question)
+    })
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById(
+            "chat_response"
+        ).innerHTML = data;
+    });
+
+}
+
+</script>
+
+</body>
+</html>
